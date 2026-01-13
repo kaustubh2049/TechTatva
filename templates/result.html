@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="X-ray Analysis Results - Chest X-ray Disease Detection System">
+    <title>Analysis Results | Chest X-ray Detection System</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <!-- Header / Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-medical">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="bi bi-heart-pulse-fill"></i>
+                Chest X-ray Detection System
+            </a>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container mt-5 mb-5">
+        
+        <!-- Page Header -->
+        <div class="row justify-content-center mb-4">
+            <div class="col-lg-10">
+                <div class="text-center">
+                    <h1 class="display-5 fw-bold text-medical-dark">
+                        <i class="bi bi-check2-circle text-success me-2"></i>
+                        Analysis Complete
+                    </h1>
+                    <p class="text-muted">{{ timestamp }}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sample Output Notice -->
+        <div class="row justify-content-center mb-4">
+            <div class="col-lg-10">
+                <div class="alert alert-info border-0 shadow-sm" role="alert">
+                    <div class="d-flex">
+                        <div class="flex-shrink-0">
+                            <i class="bi bi-info-circle-fill fs-4"></i>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <h6 class="alert-heading mb-1">Sample Output (Model Pending Integration)</h6>
+                            <p class="mb-0 small">
+                                The predictions shown below are <strong>placeholder results</strong> for demonstration purposes. 
+                                The actual machine learning model will be integrated in the next phase.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                
+                <!-- Patient Information Card -->
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-header bg-medical text-white">
+                        <h5 class="mb-0">
+                            <i class="bi bi-person-badge me-2"></i>
+                            Patient Information
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <p class="mb-2"><strong>Name:</strong></p>
+                                <p class="text-muted">{{ user_data.name }}</p>
+                            </div>
+                            <div class="col-md-4">
+                                <p class="mb-2"><strong>Age:</strong></p>
+                                <p class="text-muted">{{ user_data.age }} years</p>
+                            </div>
+                            <div class="col-md-4">
+                                <p class="mb-2"><strong>Gender:</strong></p>
+                                <p class="text-muted">{{ user_data.gender }}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- X-ray Image Card -->
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-header bg-medical text-white">
+                        <h5 class="mb-0">
+                            <i class="bi bi-file-medical me-2"></i>
+                            Uploaded X-ray Image
+                        </h5>
+                    </div>
+                    <div class="card-body text-center">
+                        <img 
+                            src="{{ url_for('uploaded_file', filename=image_filename) }}" 
+                            alt="Uploaded X-ray" 
+                            class="img-fluid rounded result-xray-image shadow"
+                        >
+                    </div>
+                </div>
+
+                <!-- Overall Status Card -->
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-header {% if overall_status == 'Normal' %}bg-success{% else %}bg-warning{% endif %} text-white">
+                        <h5 class="mb-0">
+                            <i class="bi bi-clipboard2-pulse me-2"></i>
+                            Overall Assessment
+                        </h5>
+                    </div>
+                    <div class="card-body text-center py-4">
+                        <h2 class="fw-bold {% if overall_status == 'Normal' %}text-success{% else %}text-warning{% endif %}">
+                            {% if overall_status == 'Normal' %}
+                                <i class="bi bi-check-circle-fill"></i> Normal
+                            {% else %}
+                                <i class="bi bi-exclamation-triangle-fill"></i> Abnormal
+                            {% endif %}
+                        </h2>
+                        <p class="text-muted mb-0">
+                            {% if overall_status == 'Normal' %}
+                                No significant abnormalities detected
+                            {% else %}
+                                Potential abnormalities detected - further review recommended
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Predictions Card -->
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-header bg-medical text-white">
+                        <h5 class="mb-0">
+                            <i class="bi bi-graph-up me-2"></i>
+                            Disease Detection Results
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        {% if predictions %}
+                            <div class="mb-3">
+                                <h6 class="text-muted mb-3">Detected Conditions:</h6>
+                                
+                                {% for pred in predictions %}
+                                <div class="mb-4">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <div>
+                                            <span class="badge bg-medical rounded-pill px-3 py-2">
+                                                {{ pred.disease }}
+                                            </span>
+                                        </div>
+                                        <div>
+                                            <span class="fw-bold {% if pred.confidence >= 70 %}text-danger{% elif pred.confidence >= 50 %}text-warning{% else %}text-secondary{% endif %}">
+                                                {{ "%.1f"|format(pred.confidence) }}%
+                                            </span>
+                                        </div>
+                                    </div>
+                                    <div class="progress" style="height: 25px;">
+                                        <div 
+                                            class="progress-bar {% if pred.confidence >= 70 %}bg-danger{% elif pred.confidence >= 50 %}bg-warning{% else %}bg-secondary{% endif %}" 
+                                            role="progressbar" 
+                                            style="width: {{ pred.confidence }}%;" 
+                                            aria-valuenow="{{ pred.confidence }}" 
+                                            aria-valuemin="0" 
+                                            aria-valuemax="100"
+                                        >
+                                            Confidence: {{ "%.1f"|format(pred.confidence) }}%
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+
+                            <!-- Confidence Legend -->
+                            <div class="alert alert-light border mt-4" role="alert">
+                                <h6 class="mb-3"><i class="bi bi-info-circle me-2"></i>Confidence Level Guide:</h6>
+                                <div class="row">
+                                    <div class="col-md-4 mb-2">
+                                        <span class="badge bg-danger">High</span> ≥ 70%
+                                    </div>
+                                    <div class="col-md-4 mb-2">
+                                        <span class="badge bg-warning">Medium</span> 50% - 69%
+                                    </div>
+                                    <div class="col-md-4 mb-2">
+                                        <span class="badge bg-secondary">Low</span> < 50%
+                                    </div>
+                                </div>
+                            </div>
+
+                        {% else %}
+                            <p class="text-center text-muted">No abnormalities detected.</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Medical Disclaimer -->
+                <div class="alert alert-warning border-0 shadow-sm mb-4" role="alert">
+                    <div class="d-flex">
+                        <div class="flex-shrink-0">
+                            <i class="bi bi-exclamation-triangle-fill fs-4"></i>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <h6 class="alert-heading mb-1">Important Medical Notice</h6>
+                            <p class="mb-0 small">
+                                These results are generated by an AI system for <strong>research and educational purposes only</strong>. 
+                                They should NOT be used as a substitute for professional medical diagnosis or treatment. 
+                                Please consult a qualified radiologist or healthcare professional for proper medical evaluation.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="d-grid gap-2 d-md-flex justify-content-md-center">
+                    <a href="/" class="btn btn-medical btn-lg px-5">
+                        <i class="bi bi-plus-circle me-2"></i>
+                        Upload Another X-ray
+                    </a>
+                    <button class="btn btn-outline-secondary btn-lg px-5" onclick="window.print()">
+                        <i class="bi bi-printer me-2"></i>
+                        Print Results
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-light mt-5 py-4">
+        <div class="container text-center text-muted">
+            <p class="mb-0">
+                <i class="bi bi-heart-pulse-fill text-medical"></i>
+                Chest X-ray Disease Detection System &copy; 2026
+            </p>
+            <p class="small mb-0 mt-2">
+                Research & Educational Tool | Not for Clinical Use
+            </p>
+        </div>
+    </footer>
+
+    <!-- Bootstrap 5 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Custom JavaScript -->
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
